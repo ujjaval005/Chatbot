@@ -27,18 +27,24 @@ def chat():
         return jsonify({"error": "No input provided"}), 400
 
     try:
+        print("User input:", user_input)
+        print("Using model:", "google/gemma-3n-e2b-it:free")
+        print("API Key present:", os.getenv("OPENROUTER_API_KEY") is not None)
+
         completion = client.chat.completions.create(
             model="google/gemma-3n-e2b-it:free",
-            messages=[{"role": "user", "content": user_input}],
-            extra_headers={
-                "HTTP-Referer": "https://your-site.com",  # Optional
-                "X-Title": "Your App Name"                # Optional
-            }
+            messages=[{"role": "user", "content": user_input}]
         )
         reply = completion.choices[0].message.content
+        print("Reply:", reply)
         return jsonify({"reply": reply})
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         return jsonify({"error": str(e)}), 500
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
+# if __name__ == "__main__":
+#     app.run(debug=True)
