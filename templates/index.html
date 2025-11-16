@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,6 +6,8 @@
     <title>Chatbot</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -31,27 +32,88 @@
             scrollbar-width: thin;
             scrollbar-color: #4a5568 #2d3748;
         }
+
+        /* Styles for rendered Markdown in bot messages */
+        .bot-message-content h1,
+        .bot-message-content h2,
+        .bot-message-content h3,
+        .bot-message-content h4,
+        .bot-message-content h5,
+        .bot-message-content h6 {
+            font-weight: 600;
+            margin-top: 0.75em;
+            margin-bottom: 0.25em;
+        }
+        .bot-message-content h1 { font-size: 1.5em; }
+        .bot-message-content h2 { font-size: 1.25em; }
+        .bot-message-content h3 { font-size: 1.1em; }
+        
+        .bot-message-content p {
+            margin-bottom: 0.5em;
+        }
+        .bot-message-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .bot-message-content ul,
+        .bot-message-content ol {
+            list-style-position: inside;
+            margin-left: 0.5em;
+            margin-bottom: 0.5em;
+        }
+        .bot-message-content ul {
+            list-style-type: disc;
+        }
+        .bot-message-content ol {
+            list-style-type: decimal;
+        }
+        .bot-message-content li {
+            margin-bottom: 0.25em;
+        }
+        .bot-message-content a {
+            color: #60a5fa; /* light-blue-400 */
+            text-decoration: underline;
+        }
+        .bot-message-content code {
+            background-color: #2d3748; /* gray-700 */
+            padding: 0.125em 0.25em;
+            border-radius: 0.25em;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+        }
+        .bot-message-content pre {
+            background-color: #1f2937; /* gray-800 */
+            padding: 0.75em;
+            border-radius: 0.5em;
+            overflow-x: auto;
+            margin-bottom: 0.5em;
+        }
+        .bot-message-content pre code {
+            padding: 0;
+            background-color: transparent;
+            font-size: 1em;
+        }
+        
+        /* + ADDED: Style for the active chat in the sidebar */
+        .active-chat {
+            background-color: #4a5568; /* gray-600 */
+        }
     </style>
 </head>
 <body class="bg-gray-800 text-white flex h-screen">
 
-    <!-- Sidebar -->
     <aside id="sidebar" class="bg-gray-900 w-64 p-4 flex flex-col fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-300 ease-in-out z-20">
-        <!-- New Chat Button -->
         <button id="newChatBtn" class="w-full bg-blue-600 hover:bg-blue-700 rounded-lg p-3 text-lg font-semibold flex items-center justify-center gap-2 transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
             New Chat
         </button>
 
-        <!-- Recent Searches -->
         <div class="mt-6 flex-grow overflow-y-auto custom-scrollbar">
             <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Recent</h2>
             <ul id="recentSearches" class="space-y-2">
-                <!-- Recent searches will be dynamically inserted here -->
-            </ul>
+                </ul>
         </div>
 
-        <!-- User Profile -->
         <div class="border-t border-gray-700 pt-4 mt-4">
             <div class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-700 cursor-pointer">
                 <img src="https://placehold.co/40x40/7e22ce/ffffff?text=U" alt="User Avatar" class="rounded-full">
@@ -60,21 +122,16 @@
         </div>
     </aside>
 
-    <!-- Main Content -->
     <main class="flex-1 flex flex-col h-screen relative">
-        <!-- Mobile Header -->
         <header class="md:hidden bg-gray-900 p-2 flex items-center justify-between sticky top-0 z-10">
             <button id="menuBtn" class="p-2 rounded-md hover:bg-gray-700">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" /></svg>
             </button>
             <h1 class="text-lg font-semibold">Chatbot</h1>
-            <div class="w-8"></div> <!-- Spacer -->
-        </header>
+            <div class="w-8"></div> </header>
         
-        <!-- Chat Area -->
         <div id="chat-container" class="flex-1 overflow-y-auto p-4 md:p-10 custom-scrollbar">
             <div id="chatBox" class="max-w-5xl mx-auto">
-                <!-- Initial Welcome Screen -->
                 <div id="welcomeScreen" class="text-center">
                     <h1 class="text-4xl font-bold mb-4">Chatbot</h1>
                     <p class="text-gray-400 mb-8">Start a conversation by typing in the box below.</p>
@@ -89,11 +146,9 @@
                         </div>
                     </div>
                 </div>
-                <!-- Chat messages will be dynamically inserted here -->
-            </div>
+                </div>
         </div>
 
-        <!-- Input Area -->
         <div class="bg-gray-800 p-4 md:p-6 sticky bottom-0">
             <div class="max-w-5xl mx-auto bg-gray-700 rounded-xl p-2 flex items-center">
                 <input type="text" id="userInput" class="flex-1 bg-transparent text-white placeholder-gray-400 focus:outline-none px-4" placeholder="Type a message...">
@@ -125,38 +180,35 @@
             const userText = userInput.value.trim();
             if (!userText) return;
 
-            // Hide welcome screen on first message
             if (welcomeScreen.style.display !== "none") {
                 welcomeScreen.style.display = "none";
             }
 
-            // If it's a new chat, create a new chat ID and title
             if (currentChatId === null) {
                 currentChatId = Date.now().toString();
                 const title = userText.substring(0, 30) + (userText.length > 30 ? '...' : '');
-                addRecentSearch(title, currentChatId);
+                addRecentSearch(title, currentChatId); // + MODIFIED: Will also re-render and update active
+            } else {
+                // + ADDED: If chat is already open, move it to the top on new message
+                moveChatToTop(currentChatId);
+                updateActiveChat(currentChatId);
             }
 
-            // Display user message and update history
             appendMessage('user', userText);
             chatHistory.push({ role: 'user', content: userText });
             userInput.value = "";
             sendBtn.disabled = true;
 
-            // Display bot typing indicator
             appendMessage('bot', '...', true);
 
             try {
-                // Fetch response from the backend
                 const response = await fetch("/chat", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ message: userText })
                 });
 
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
 
                 const data = await response.json();
                 let botResponse;
@@ -197,8 +249,12 @@
                     </div>`;
                 messageBubble.id = "typing-indicator";
             } else {
-                // Sanitize text before inserting
-                messageBubble.textContent = text;
+                if (sender === 'bot') {
+                    messageBubble.classList.add('bot-message-content');
+                    messageBubble.innerHTML = marked.parse(text);
+                } else {
+                    messageBubble.textContent = text;
+                }
             }
             
             messageWrapper.appendChild(messageBubble);
@@ -209,9 +265,9 @@
         const updateLastBotMessage = (text) => {
             const typingIndicator = document.getElementById("typing-indicator");
             if (typingIndicator) {
-                typingIndicator.innerHTML = ""; // Clear typing dots
-                typingIndicator.textContent = text; // Set final text
-                typingIndicator.id = ""; // Remove ID to prevent re-selection
+                typingIndicator.classList.add('bot-message-content');
+                typingIndicator.innerHTML = marked.parse(text); 
+                typingIndicator.id = "";
             }
         };
 
@@ -231,60 +287,146 @@
         const loadChatHistory = (chatId) => {
             const savedChat = localStorage.getItem(`chat_${chatId}`);
             if (savedChat) {
+                // + ADDED: Move chat to top when it's loaded
+                moveChatToTop(chatId); 
+
                 currentChatId = chatId;
                 chatHistory = JSON.parse(savedChat);
-                chatBox.innerHTML = ""; // Clear current chat
+                chatBox.innerHTML = "";
                 welcomeScreen.style.display = "none";
                 chatHistory.forEach(msg => appendMessage(msg.role, msg.content));
+                
+                // + ADDED: Highlight the newly loaded chat
+                updateActiveChat(chatId);
             }
-            // Close sidebar on mobile after loading a chat
             if (window.innerWidth < 768) {
                 sidebar.classList.add('-translate-x-full');
                 overlay.classList.add('hidden');
             }
         };
 
+        // + MODIFIED: This function now just updates storage and triggers a re-render
         const addRecentSearch = (title, chatId) => {
-            const listItem = document.createElement("li");
-            listItem.innerHTML = `<a href="#" data-chat-id="${chatId}" class="block p-2 rounded-lg hover:bg-gray-700 truncate">${title}</a>`;
-            recentSearchesList.prepend(listItem); // Add to the top
-            
-            listItem.querySelector('a').addEventListener('click', (e) => {
-                e.preventDefault();
-                loadChatHistory(chatId);
-            });
-
-            // Save the list of recent searches
             const searches = getRecentSearches();
+            // Check if chat already exists, remove it to move it to the top
+            const existingIndex = searches.findIndex(s => s.id === chatId);
+            if (existingIndex > -1) {
+                searches.splice(existingIndex, 1);
+            }
+            
             searches.unshift({ id: chatId, title: title });
             localStorage.setItem('recent_searches', JSON.stringify(searches));
+            
+            // + MODIFIED: Re-render the whole list and update active state
+            loadRecentSearches();
+            updateActiveChat(chatId);
         };
 
         const getRecentSearches = () => {
             return JSON.parse(localStorage.getItem('recent_searches')) || [];
         };
 
+        // + MODIFIED: This function now renders the list with delete buttons
         const loadRecentSearches = () => {
             const searches = getRecentSearches();
-            recentSearchesList.innerHTML = "";
+            recentSearchesList.innerHTML = ""; // Clear list before re-rendering
             searches.forEach(search => {
                 const listItem = document.createElement("li");
-                listItem.innerHTML = `<a href="#" data-chat-id="${search.id}" class="block p-2 rounded-lg hover:bg-gray-700 truncate">${search.title}</a>`;
+                // + ADDED: 'group' class to manage hover state for delete button
+                listItem.className = "group";
+                
+                // + MODIFIED: Add flex wrapper for link and delete button
+                listItem.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <a href="#" data-chat-id="${search.id}" class="block p-2 rounded-lg hover:bg-gray-700 truncate flex-1">${search.title}</a>
+                        <button data-delete-id="${search.id}" class="delete-chat-btn p-1 rounded-md hover:bg-red-600 text-gray-400 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </button>
+                    </div>
+                `;
+                
                 recentSearchesList.appendChild(listItem);
+                
+                // Add click listener for loading the chat
                 listItem.querySelector('a').addEventListener('click', (e) => {
                     e.preventDefault();
                     loadChatHistory(search.id);
                 });
+                
+                // + ADDED: Add click listener for the delete button
+                listItem.querySelector('.delete-chat-btn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation(); // Stop it from loading the chat
+                    deleteChat(search.id);
+                });
             });
         };
+
+        // + ADDED: Function to delete a chat
+        const deleteChat = (chatId) => {
+            if (!confirm("Are you sure you want to delete this chat?")) {
+                return;
+            }
+
+            // Remove chat data
+            localStorage.removeItem(`chat_${chatId}`);
+            
+            // Remove from recent searches list
+            let searches = getRecentSearches();
+            searches = searches.filter(s => s.id !== chatId);
+            localStorage.setItem('recent_searches', JSON.stringify(searches));
+            
+            // Re-render the sidebar
+            loadRecentSearches();
+            
+            // If deleting the active chat, start a new one
+            if (currentChatId === chatId) {
+                startNewChat();
+            }
+        };
         
+        // + ADDED: Function to move a chat to the top of the 'recent_searches' list
+        const moveChatToTop = (chatId) => {
+            let searches = getRecentSearches();
+            const index = searches.findIndex(s => s.id === chatId);
+            
+            // If chat is found and not already at the top
+            if (index > 0) {
+                const [chatToMove] = searches.splice(index, 1); // Remove from list
+                searches.unshift(chatToMove); // Add to beginning
+                localStorage.setItem('recent_searches', JSON.stringify(searches));
+                
+                // Re-render sidebar to show new order
+                loadRecentSearches();
+            }
+        };
+
+        // + ADDED: Helper function to manage the .active-chat class
+        const updateActiveChat = (chatId) => {
+            // Remove active class from all links
+            recentSearchesList.querySelectorAll('a').forEach(a => {
+                a.classList.remove('active-chat');
+            });
+            
+            // Add active class to the correct link
+            if (chatId) {
+                const activeLink = recentSearchesList.querySelector(`a[data-chat-id="${chatId}"]`);
+                if (activeLink) {
+                    activeLink.classList.add('active-chat');
+                }
+            }
+        };
+
         const startNewChat = () => {
             currentChatId = null;
             chatHistory = [];
             chatBox.innerHTML = "";
             welcomeScreen.style.display = "block";
             userInput.focus();
-            // Close sidebar on mobile after starting a new chat
+            
+            // + ADDED: Remove active highlight when starting new chat
+            updateActiveChat(null); 
+            
             if (window.innerWidth < 768) {
                 sidebar.classList.add('-translate-x-full');
                 overlay.classList.add('hidden');
@@ -303,7 +445,6 @@
         
         newChatBtn.addEventListener("click", startNewChat);
 
-        // Mobile sidebar toggle
         menuBtn.addEventListener("click", () => {
             sidebar.classList.toggle('-translate-x-full');
             overlay.classList.toggle('hidden');
