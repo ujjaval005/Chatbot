@@ -1,4 +1,4 @@
-# Full-Stack Chatbot with Local History
+# Full-Stack Chatbot 
 
 This is a modern, responsive chatbot application featuring a sleek front-end interface and a powerful Python back-end. It allows users to have conversations with an AI model and saves the chat history locally in the browser.
 
